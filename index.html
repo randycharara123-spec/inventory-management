@@ -607,3 +607,66 @@
   </div>
 </body>
 </html>
+<aside class="sidebar" aria-label="Main navigation">
+  <a class="brand" href="#" aria-label="Inventory Dashboard home">Inventory</a>
+
+  <section class="profile-section" id="profile" aria-label="Profile">
+    <div class="profile-avatar" aria-hidden="true">A</div>
+    <div class="profile-details">
+      <p class="profile-name">Your profile</p>
+      <a href="#settings">Manage account</a>
+    </div>
+  </section>
+
+  <nav aria-label="Dashboard">
+    <a href="#overview" aria-current="page">Overview</a>
+    <a href="#inventory">Inventory</a>
+    <a href="#reports">Reports</a>
+    <a href="#settings">Settings</a>
+    <a href="#privacy-settings">Privacy settings</a>
+    <a href="privacy-policy.html">Privacy policy</a>
+  </nav>
+</aside>
+
+<div class="dashboard-content">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Inventory Management</p>
+      <h1>Dashboard</h1>
+    </div>
+
+    <div class="header-actions">
+      <label for="language-select" class="visually-hidden">Language</label>
+      <select id="language-select" name="language">
+        <!-- Keep all your existing language options here. -->
+      </select>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Switch to dark mode"
+        title="Switch to dark mode"
+      >
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24"
+             aria-hidden="true" focusable="false">
+          <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24"
+             aria-hidden="true" focusable="false" hidden>
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor"
+                  stroke-width="1.8"/>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42
+                   M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button id="scan-barcode" type="button">Open Scanner</button>
+    </div>
+  </header>
+
+  <!-- Keep your existing single <main> and its sections here. -->
+</div>
