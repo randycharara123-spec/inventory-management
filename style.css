@@ -427,3 +427,18 @@ footer p {
     width: 100%;
   }
 }
+<form class="product-form">
+  <h3>Add product</h3>
+
+  <div class="form-field">
+    <label for="product-name">Product name</label>
+    <input id="product-name" name="name" type="text">
+  </div>
+
+  <div class="form-field">
+    <label for="product-price">Price</label>
+    <input id="product-price" name="price" type="number">
+  </div>
+
+  <button type="submit">Add product</button>
+</form>
