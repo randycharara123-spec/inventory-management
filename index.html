@@ -363,3 +363,247 @@
   </div>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Inventory Dashboard home">Inventory</a>
+
+      <section class="profile-section" id="profile" aria-label="Profile">
+        <div class="profile-avatar" aria-hidden="true">A</div>
+        <div class="profile-details">
+          <p class="profile-name">Your profile</p>
+          <a href="#settings">Manage account</a>
+        </div>
+      </section>
+
+      <nav aria-label="Dashboard">
+        <a href="#overview" aria-current="page">Overview</a>
+        <a href="#inventory">Inventory</a>
+        <a href="#reports">Reports</a>
+        <a href="#settings">Settings</a>
+      </nav>
+
+      <section class="sidebar-section" aria-label="Privacy">
+        <nav aria-label="Privacy links">
+          <a href="#privacy-settings">Privacy settings</a>
+          <a href="privacy-policy.html">Privacy policy</a>
+        </nav>
+      </section>
+    </aside>
+
+    <div class="dashboard-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Inventory Management</p>
+          <h1>Dashboard</h1>
+        </div>
+
+        <div class="header-actions">
+          <label for="language-select" class="visually-hidden">Language</label>
+          <select id="language-select" name="language">
+            <option value="en" selected>English</option>
+            <option value="af">Afrikaans</option>
+            <option value="sq">Albanian</option>
+            <option value="am">Amharic</option>
+            <option value="ar">Arabic</option>
+            <option value="hy">Armenian</option>
+            <option value="az">Azerbaijani</option>
+            <option value="eu">Basque</option>
+            <option value="be">Belarusian</option>
+            <option value="bn">Bengali</option>
+            <option value="bs">Bosnian</option>
+            <option value="bg">Bulgarian</option>
+            <option value="my">Burmese</option>
+            <option value="ca">Catalan</option>
+            <option value="zh">Chinese</option>
+            <option value="hr">Croatian</option>
+            <option value="cs">Czech</option>
+            <option value="da">Danish</option>
+            <option value="nl">Dutch</option>
+            <option value="et">Estonian</option>
+            <option value="fi">Finnish</option>
+            <option value="fr">French</option>
+            <option value="gl">Galician</option>
+            <option value="ka">Georgian</option>
+            <option value="de">German</option>
+            <option value="el">Greek</option>
+            <option value="gu">Gujarati</option>
+            <option value="ha">Hausa</option>
+            <option value="he">Hebrew</option>
+            <option value="hi">Hindi</option>
+            <option value="hu">Hungarian</option>
+            <option value="is">Icelandic</option>
+            <option value="id">Indonesian</option>
+            <option value="ga">Irish</option>
+            <option value="it">Italian</option>
+            <option value="ja">Japanese</option>
+            <option value="jv">Javanese</option>
+            <option value="kn">Kannada</option>
+            <option value="kk">Kazakh</option>
+            <option value="km">Khmer</option>
+            <option value="ko">Korean</option>
+            <option value="lo">Lao</option>
+            <option value="lv">Latvian</option>
+            <option value="lt">Lithuanian</option>
+            <option value="mk">Macedonian</option>
+            <option value="ms">Malay</option>
+            <option value="ml">Malayalam</option>
+            <option value="mr">Marathi</option>
+            <option value="mn">Mongolian</option>
+            <option value="ne">Nepali</option>
+            <option value="no">Norwegian</option>
+            <option value="ps">Pashto</option>
+            <option value="fa">Persian</option>
+            <option value="pl">Polish</option>
+            <option value="pt">Portuguese</option>
+            <option value="pa">Punjabi</option>
+            <option value="ro">Romanian</option>
+            <option value="ru">Russian</option>
+            <option value="sr">Serbian</option>
+            <option value="si">Sinhala</option>
+            <option value="sk">Slovak</option>
+            <option value="sl">Slovenian</option>
+            <option value="so">Somali</option>
+            <option value="es">Spanish</option>
+            <option value="sw">Swahili</option>
+            <option value="sv">Swedish</option>
+            <option value="tl">Tagalog</option>
+            <option value="ta">Tamil</option>
+            <option value="te">Telugu</option>
+            <option value="th">Thai</option>
+            <option value="tr">Turkish</option>
+            <option value="uk">Ukrainian</option>
+            <option value="ur">Urdu</option>
+            <option value="uz">Uzbek</option>
+            <option value="vi">Vietnamese</option>
+            <option value="cy">Welsh</option>
+            <option value="yo">Yoruba</option>
+            <option value="zu">Zulu</option>
+          </select>
+
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-pressed="false"
+            aria-label="Switch to dark mode"
+          >
+            Dark mode
+          </button>
+
+          <button id="scan-barcode" type="button">Open Scanner</button>
+        </div>
+      </header>
+
+      <main id="overview">
+        <section
+          class="barcode-scanner"
+          id="barcode-scanner"
+          aria-label="Barcode scanner"
+          hidden
+        >
+          <h2>Scan a barcode</h2>
+
+          <div class="camera-container" id="camera-container">
+            <video
+              id="scanner-video"
+              autoplay
+              muted
+              playsinline
+              hidden
+              aria-label="Camera barcode preview"
+            ></video>
+            <p id="scanner-status" role="status" aria-live="polite">
+              Camera is starting…
+            </p>
+          </div>
+
+          <button id="close-scanner" type="button">Close Scanner</button>
+
+          <form id="manual-barcode-form" aria-label="Enter barcode manually">
+            <label for="manual-barcode">Barcode</label>
+            <input
+              id="manual-barcode"
+              name="barcode"
+              type="text"
+              placeholder="Enter barcode"
+              autocomplete="off"
+            >
+            <button type="submit">Find or Add Product</button>
+          </form>
+        </section>
+
+        <section class="summary-cards" aria-label="Inventory summary">
+          <article class="dashboard-card">
+            <h2>Total Products</h2>
+            <p class="card-value" id="total-products">—</p>
+          </article>
+          <article class="dashboard-card">
+            <h2>Low Stock</h2>
+            <p class="card-value" id="low-stock">—</p>
+          </article>
+          <article class="dashboard-card">
+            <h2>Out of Stock</h2>
+            <p class="card-value" id="out-of-stock">—</p>
+          </article>
+          <article class="dashboard-card">
+            <h2>Inventory Value</h2>
+            <p class="card-value" id="inventory-value">—</p>
+          </article>
+        </section>
+
+        <section class="dashboard-grid" id="reports" aria-label="Inventory reports">
+          <article class="dashboard-card chart-card">
+            <h2>Stock Overview</h2>
+            <div class="chart-container" id="stock-overview-chart">
+              <p>Stock overview chart</p>
+            </div>
+          </article>
+
+          <article class="dashboard-card activity-card">
+            <h2>Recent Activity</h2>
+            <div id="recent-activity">
+              <p>Recent inventory activity will appear here.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="dashboard-card inventory-card" id="inventory">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Products</p>
+              <h2>Inventory</h2>
+            </div>
+            <label>
+              <span class="visually-hidden">Search inventory</span>
+              <input
+                id="inventory-search"
+                type="search"
+                placeholder="Search inventory"
+              >
+            </label>
+          </div>
+          <div id="inventory-list" aria-live="polite"></div>
+        </section>
+
+        <section id="privacy-settings" class="dashboard-card">
+          <h2>Privacy settings</h2>
+          <p>Manage your privacy preferences here.</p>
+        </section>
+      </main>
+
+      <footer id="settings">
+        <p>Inventory Management Dashboard</p>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
