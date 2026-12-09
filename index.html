@@ -25,10 +25,47 @@
           <p class="eyebrow">Inventory Management</p>
           <h1>Dashboard</h1>
         </div>
-        <button id="scan-barcode" type="button">Scan Barcode</button>
+        <button id="scan-barcode" type="button">Open Scanner</button>
       </header>
 
       <main id="overview">
+        <section
+          class="barcode-scanner"
+          id="barcode-scanner"
+          aria-label="Barcode scanner"
+          hidden
+        >
+          <h2>Scan a barcode</h2>
+
+          <div class="camera-container" id="camera-container">
+            <video
+              id="scanner-video"
+              autoplay
+              muted
+              playsinline
+              hidden
+              aria-label="Camera barcode preview"
+            ></video>
+            <p id="scanner-status" role="status" aria-live="polite">
+              Camera is starting…
+            </p>
+          </div>
+
+          <button id="close-scanner" type="button">Close Scanner</button>
+
+          <form id="manual-barcode-form" aria-label="Enter barcode manually">
+            <label for="manual-barcode">Barcode</label>
+            <input
+              id="manual-barcode"
+              name="barcode"
+              type="text"
+              placeholder="Enter barcode"
+              autocomplete="off"
+            >
+            <button type="submit">Find or Add Product</button>
+          </form>
+        </section>
+
         <section class="summary-cards" aria-label="Inventory summary">
           <article class="dashboard-card">
             <h2>Total Products</h2>
