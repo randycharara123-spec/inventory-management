@@ -3,13 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inventory Management</title>
+  <title>Inventory Dashboard</title>
   <link rel="stylesheet" href="style.css">
   <script src="main.js" defer></script>
 </head>
 <body>
-  <h1>Inventory Management</h1>
-  <button id="scan-barcode" type="button">Scan Barcode</button>
-  <div id="inventory-list"></div>
+  <div class="dashboard">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Inventory Dashboard home">Inventory</a>
+      <nav>
+        <a href="#overview" aria-current="page">Overview</a>
+        <a href="#inventory">Inventory</a>
+        <a href="#reports">Reports</a>
+        <a href="#settings">Settings</a>
+      </nav>
+    </aside>
+
+    <div class="dashboard-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Inventory Management</p>
+          <h1>Dashboard</h1>
+        </div>
+        <button id="scan-barcode" type="button">Scan Barcode</button>
+      </header>
+
+      <main id="overview">
+        <section class="summary-cards" aria-label="Inventory summary">
+          <article class="dashboard-card">
+            <h2>Total Products</h2>
+            <p class="card-value" id="total-products">—</p>
+          </article>
+          <article class="dashboard-card">
+            <h2>Low Stock</h2>
+            <p class="card-value" id="low-stock">—</p>
+          </article>
+          <article class="dashboard-card">
+            <h2>Out of Stock</h2>
+            <p class="card-value" id="out-of-stock">—</p>
+          </article>
+          <article class="dashboard-card">
+            <h2>Inventory Value</h2>
+            <p class="card-value" id="inventory-value">—</p>
+          </article>
+        </section>
+
+        <section class="dashboard-grid" id="reports" aria-label="Inventory reports">
+          <article class="dashboard-card chart-card">
+            <h2>Stock Overview</h2>
+            <div class="chart-container" id="stock-overview-chart">
+              <p>Stock overview chart</p>
+            </div>
+          </article>
+
+          <article class="dashboard-card activity-card">
+            <h2>Recent Activity</h2>
+            <div id="recent-activity">
+              <p>Recent inventory activity will appear here.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="dashboard-card inventory-card" id="inventory">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Products</p>
+              <h2>Inventory</h2>
+            </div>
+            <label>
+              <span class="visually-hidden">Search inventory</span>
+              <input id="inventory-search" type="search" placeholder="Search inventory">
+            </label>
+          </div>
+          <div id="inventory-list" aria-live="polite"></div>
+        </section>
+      </main>
+
+      <footer id="settings">
+        <p>Inventory Management Dashboard</p>
+      </footer>
+    </div>
+  </div>
 </body>
 </html>
