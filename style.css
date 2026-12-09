@@ -568,3 +568,25 @@ body {
   background: var(--page);
   color: var(--text);
 }
+.language-selector {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0 0.75rem;
+}
+
+.language-selector label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.language-selector select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 2rem 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
