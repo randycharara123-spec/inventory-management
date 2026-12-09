@@ -1,6 +1,7 @@
-constscanBtn=;document.querySelector('button')
-constinventoryList=document.querySelector('inventory-list')
-scanBtn.addEeventListener{('click,(
-constnewItem=document.createElement('li')
-newitem.textContent='Scanned newItem
-inventoryList.appendChild(newitem))=>}')}
+const scanBtn = document.querySelector('button');
+const inventoryList = document.querySelector('#inventory-list');
+
+scanBtn.addEventListener('click', () => {
+  const newItem = document.createElement('li');
+  newItem.textContent = 'Scanned newltem';
+  inventoryList.appendChild(newItem);
