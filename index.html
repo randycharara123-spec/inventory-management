@@ -670,3 +670,208 @@
 
   <!-- Keep your existing single <main> and its sections here. -->
 </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview">Inventory</a>
+
+      <nav aria-label="Dashboard">
+        <a href="#overview" aria-current="page">Overview</a>
+        <a href="#inventory">Inventory</a>
+        <a href="#reports">Reports</a>
+        <a href="#settings">Settings</a>
+      </nav>
+    </aside>
+
+    <div class="dashboard-content">
+      <main>
+        <section class="dashboard-overview" id="overview" aria-label="Dashboard overview">
+          <header class="topbar">
+            <div class="topbar-title">
+              <p class="eyebrow">Inventory Management</p>
+              <div class="title-with-toggle">
+                <h1>Dashboard</h1>
+                <button
+                  id="theme-toggle"
+                  class="theme-toggle"
+                  type="button"
+                  aria-label="Switch to dark mode"
+                  title="Switch to dark mode"
+                >
+                  <svg
+                    class="theme-icon theme-icon-moon"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <svg
+                    class="theme-icon theme-icon-sun"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                    hidden
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <path
+                      d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <div class="summary-cards" aria-label="Inventory summary">
+            <article class="dashboard-card">
+              <h2>Total Products</h2>
+              <p class="card-value" id="total-products">—</p>
+            </article>
+            <article class="dashboard-card">
+              <h2>Low Stock</h2>
+              <p class="card-value" id="low-stock">—</p>
+            </article>
+            <article class="dashboard-card">
+              <h2>Out of Stock</h2>
+              <p class="card-value" id="out-of-stock">—</p>
+            </article>
+            <article class="dashboard-card">
+              <h2>Inventory Value</h2>
+              <p class="card-value" id="inventory-value">—</p>
+            </article>
+          </div>
+
+          <div class="dashboard-grid" id="reports">
+            <article class="dashboard-card chart-card">
+              <h2>Stock Overview</h2>
+              <div class="chart-container" id="stock-overview-chart">
+                <p>Stock overview chart</p>
+              </div>
+            </article>
+
+            <article class="dashboard-card activity-card">
+              <h2>Recent Activity</h2>
+              <div id="recent-activity" aria-live="polite">
+                <p>Recent inventory activity will appear here.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="dashboard-card inventory-card" id="inventory">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Products</p>
+              <h2>Inventory</h2>
+            </div>
+          </div>
+
+          <form class="product-form" id="product-form">
+            <h3>Add a product</h3>
+
+            <div class="form-field">
+              <label for="product-barcode">Barcode</label>
+              <input
+                id="product-barcode"
+                name="barcode"
+                type="text"
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="product-name">Product name</label>
+              <input
+                id="product-name"
+                name="name"
+                type="text"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="product-description">Description</label>
+              <textarea
+                id="product-description"
+                name="description"
+                rows="3"
+              ></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="product-price">Unit price</label>
+              <input
+                id="product-price"
+                name="price"
+                type="number"
+                min="0"
+                step="0.01"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="product-quantity">Stock quantity</label>
+              <input
+                id="product-quantity"
+                name="quantity"
+                type="number"
+                min="0"
+                step="1"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="product-low-stock-threshold">Low-stock alert threshold</label>
+              <input
+                id="product-low-stock-threshold"
+                name="lowStockThreshold"
+                type="number"
+                min="0"
+                step="1"
+                required
+              >
+            </div>
+
+            <button type="submit">Add product</button>
+          </form>
+
+          <div class="products-list">
+            <h3>Products list</h3>
+            <div id="inventory-list" aria-live="polite"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
