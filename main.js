@@ -1,38 +1,59 @@
-const scanBtn = document.querySelector('#scan-barcode');
-const inventoryContainer = document.querySelector('#inventory-list');
-const scanInput = document.querySelector('input');
+const scanBtn = document.querySelector("#scan-barcode");
+const inventoryContainer = document.querySelector("#inventory-list");
+const totalProducts = document.querySelector("#total-scanned, #total-products");
+const searchInput = document.querySelector("#inventory-search");
+const recentActivity = document.querySelector("#recent-activity");
 
 if (scanBtn && inventoryContainer) {
-  const totalCount = document.createElement('p');
-  const clearBtn = document.createElement('button');
-  const itemList = document.createElement('ul');
+  const countDisplay = document.createElement("p");
+  const clearBtn = document.createElement("button");
+  const itemList = document.createElement("ul");
 
-  let scannedCount = 0;
+  let scannedCount = Number.parseInt(totalProducts?.textContent, 10) || 0;
 
-  totalCount.textContent = 'Items scanned: 0';
-  clearBtn.type = 'button';
-  clearBtn.textContent = 'Clear List';
+  countDisplay.textContent = `Items scanned: ${scannedCount}`;
+  clearBtn.type = "button";
+  clearBtn.textContent = "Clear List";
 
-  inventoryContainer.append(totalCount, clearBtn, itemList);
+  inventoryContainer.append(countDisplay, clearBtn, itemList);
 
-  scanBtn.addEventListener('click', () => {
-    const item = document.createElement('li');
-    const timestamp = new Date().toLocaleString();
+  scanBtn.addEventListener("click", () => {
+    const timestamp = new Date();
+    const item = document.createElement("li");
+    const time = document.createElement("time");
 
-    item.textContent = `Scanned newltem — ${timestamp}`;
+    time.dateTime = timestamp.toISOString();
+    time.textContent = timestamp.toLocaleString();
+    item.append("Scanned new item — ", time);
     itemList.appendChild(item);
 
     scannedCount += 1;
-    totalCount.textContent = `Items scanned: ${scannedCount}`;
+    countDisplay.textContent = `Items scanned: ${scannedCount}`;
 
-    if (scanInput) {
-      scanInput.value = '';
+    if (totalProducts) {
+      totalProducts.textContent = String(scannedCount);
+    }
+
+    if (searchInput) {
+      searchInput.value = "";
+    }
+
+    if (recentActivity) {
+      recentActivity.querySelector("p")?.remove();
+
+      const activity = document.createElement("p");
+      activity.textContent = `Item scanned — ${timestamp.toLocaleString()}`;
+      recentActivity.prepend(activity);
     }
   });
 
-  clearBtn.addEventListener('click', () => {
+  clearBtn.addEventListener("click", () => {
     itemList.replaceChildren();
     scannedCount = 0;
-    totalCount.textContent = 'Items scanned: 0';
+    countDisplay.textContent = "Items scanned: 0";
+
+    if (totalProducts) {
+      totalProducts.textContent = "0";
+    }
   });
 }
