@@ -368,8 +368,62 @@ footer p {
     align-items: stretch;
     flex-direction: column;
   }
+.product-form,
+#manual-barcode-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 1rem;
+}
 
-  #inventory-search {
+.product-form label,
+#manual-barcode-form label {
+  display: grid;
+  row-gap: 0.4rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.product-form input,
+#manual-barcode-form input,
+.stock-adjustment-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.product-form button,
+#manual-barcode-form button,
+.stock-adjustment-form button {
+  justify-self: start;
+}
+
+.stock-adjustment-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.75rem;
+}
+
+@media (min-width: 600px) {
+  .product-form,
+  #manual-barcode-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-form h3,
+  #manual-barcode-form button {
+    grid-column: 1 / -1;
+  }
+
+  .stock-adjustment-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 0.75rem;
+  }
+}  #inventory-search {
     width: 100%;
   }
 }
