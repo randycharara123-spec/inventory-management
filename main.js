@@ -473,3 +473,38 @@ searchInput?.addEventListener("input", renderInventory);
 
 renderInventory();
 renderActivity();
+const root = document.documentElement;
+const themeToggle = document.querySelector("#theme-toggle");
+const moonIcon = themeToggle?.querySelector(".theme-icon-moon");
+const sunIcon = themeToggle?.querySelector(".theme-icon-sun");
+
+const savedTheme = localStorage.getItem("theme");
+const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+const initialTheme = savedTheme || (prefersDark ? "dark" : "light");
+
+function setTheme(theme) {
+  const isDark = theme === "dark";
+
+  root.dataset.theme = theme;
+  localStorage.setItem("theme", theme);
+
+  if (moonIcon && sunIcon) {
+    moonIcon.hidden = isDark;
+    sunIcon.hidden = !isDark;
+  }
+
+  if (themeToggle) {
+    const nextTheme = isDark ? "light" : "dark";
+    themeToggle.setAttribute("aria-label", `Switch to ${nextTheme} mode`);
+    themeToggle.title = `Switch to ${nextTheme} mode`;
+  }
+}
+
+setTheme(initialTheme);
+
+themeToggle?.addEventListener("click", () => {
+  const nextTheme =
+    root.dataset.theme === "dark" ? "light" : "dark";
+
+  setTheme(nextTheme);
+});
