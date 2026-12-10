@@ -911,3 +911,384 @@ productSort?.addEventListener("change", renderInventory);
 
 renderInventory();
 renderActivity();
+function renderInventory() {
+  if (!inventoryContainer) return;
+
+  inventoryContainer.replaceChildren();
+
+  const form = document.createElement("form");
+  form.className = "product-form";
+  form.setAttribute("aria-label", "Add or edit a product");
+
+  const formHeading = document.createElement("h3");
+  formHeading.textContent = editingId ? "Edit product" : "Add a product";
+  form.appendChild(formHeading);
+
+  // Field order: name, barcode, price, quantity, description, supplier, threshold.
+  const nameField = addField(form, "Product name", "name");
+  const barcodeField = addField(form, "Barcode", "barcode");
+  const priceField = addField(form, "Unit price", "price", {
+    type: "number",
+    min: 0,
+    step: "0.01",
+  });
+  const quantityField = addField(form, "Stock quantity", "quantity", {
+    type: "number",
+    min: 0,
+    step: 1,
+  });
+  const descriptionField = addField(form, "Description", "description", {
+    required: false,
+    multiline: true,
+  });
+  const supplierField = addField(form, "Supplier name", "supplierName", {
+    required: false,
+  });
+  const thresholdField = addField(
+    form,
+    "Low-stock alert threshold",
+    "lowStockThreshold",
+    {
+      type: "number",
+      min: 0,
+      step: 1,
+    }
+  );
+
+  if (editingId) {
+    const product = products.find((item) => item.id === editingId);
+
+    if (product) {
+      nameField.value = product.name;
+      barcodeField.value = product.barcode;
+      priceField.value = (product.priceCents / 100).toFixed(2);
+      quantityField.value = String(product.stockQuantity);
+      descriptionField.value = product.description;
+      supplierField.value = product.supplierName;
+      thresholdField.value = String(product.lowStockThreshold);
+    }
+  } else {
+    thresholdField.value = "5";
+  }
+
+  const submitButton = document.createElement("button");
+  submitButton.type = "submit";
+  submitButton.textContent = editingId ? "Save changes" : "Add product";
+  form.appendChild(submitButton);
+
+  if (editingId) {
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.textContent = "Cancel";
+    cancelButton.addEventListener("click", () => {
+      editingId = null;
+      renderInventory();
+    });
+    form.appendChild(cancelButton);
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const name = nameField.value.trim();
+    const barcode = barcodeField.value.trim();
+    const description = descriptionField.value.trim();
+    const supplierName = supplierField.value.trim();
+    const price = Number(priceField.value);
+    const quantity = Number(quantityField.value);
+    const threshold = Number(thresholdField.value);
+
+    if (
+      !name ||
+      !barcode ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      !Number.isInteger(quantity) ||
+      quantity < 0 ||
+      !Number.isInteger(threshold) ||
+      threshold < 0
+    ) {
+      notify(
+        "Enter a product name, barcode, valid price, and whole-number quantities."
+      );
+      return;
+    }
+
+    const duplicateBarcode = activeProducts().some(
+      (product) =>
+        product.barcode === barcode && product.id !== editingId
+    );
+
+    if (duplicateBarcode) {
+      notify("That barcode is already assigned to a product.");
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const priceCents = Math.round(price * 100);
+
+    if (editingId) {
+      const product = products.find((item) => item.id === editingId);
+      if (!product) return;
+
+      const quantityDelta = quantity - product.stockQuantity;
+
+      Object.assign(product, {
+        name,
+        barcode,
+        description,
+        supplierName,
+        priceCents,
+        stockQuantity: quantity,
+        lowStockThreshold: threshold,
+        updatedAt: now,
+      });
+
+      recordAdjustment(product, quantityDelta, "Manual product edit");
+    } else {
+      const product = {
+        id: makeId(),
+        name,
+        barcode,
+        description,
+        supplierName,
+        priceCents,
+        stockQuantity: quantity,
+        lowStockThreshold: threshold,
+        createdAt: now,
+        updatedAt: now,
+        archivedAt: null,
+      };
+
+      products.unshift(product);
+      recordAdjustment(product, quantity, "Initial stock");
+    }
+
+    editingId = null;
+    save();
+    renderInventory();
+    renderActivity();
+    notify("Product saved.");
+  });
+
+  inventoryContainer.appendChild(form);
+
+  const listHeading = document.createElement("h3");
+  listHeading.textContent = "Products";
+  inventoryContainer.appendChild(listHeading);
+
+  const visibleProducts = getVisibleProducts();
+
+  if (visibleProducts.length === 0) {
+    const message = document.createElement("p");
+    const hasFilters =
+      Boolean(searchInput?.value.trim()) ||
+      (stockFilter && stockFilter.value !== "all");
+
+    message.textContent = hasFilters
+      ? "No products match your search or filters."
+      : "No products yet. Add one using the form above.";
+
+    inventoryContainer.appendChild(message);
+    updateDashboard();
+    return;
+  }
+
+  const tableWrapper = document.createElement("div");
+  tableWrapper.className = "product-table-wrapper";
+
+  const table = document.createElement("table");
+  table.className = "product-table";
+
+  const caption = document.createElement("caption");
+  caption.className = "visually-hidden";
+  caption.textContent = "Inventory products";
+  table.appendChild(caption);
+
+  const headers = [
+    "Product",
+    "Barcode",
+    "Supplier",
+    "Unit price",
+    "Quantity",
+    "Status",
+    "Actions",
+  ];
+
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+
+  for (const headerText of headers) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = headerText;
+    headerRow.appendChild(th);
+  }
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  function addCell(row, label, content) {
+    const cell = document.createElement("td");
+    cell.dataset.label = label;
+
+    if (content instanceof Node) {
+      cell.appendChild(content);
+    } else {
+      cell.textContent = content;
+    }
+
+    row.appendChild(cell);
+    return cell;
+  }
+
+  for (const product of visibleProducts) {
+    const row = document.createElement("tr");
+
+    const productInfo = document.createElement("div");
+    productInfo.className = "product-name-cell";
+
+    const productName = document.createElement("strong");
+    productName.textContent = product.name;
+    productInfo.appendChild(productName);
+
+    if (product.description) {
+      const description = document.createElement("small");
+      description.textContent = product.description;
+      productInfo.appendChild(description);
+    }
+
+    addCell(row, "Product", productInfo);
+    addCell(row, "Barcode", product.barcode);
+    addCell(row, "Supplier", product.supplierName || "—");
+    addCell(row, "Unit price", formatPrice(product.priceCents));
+    addCell(row, "Quantity", String(product.stockQuantity));
+
+    const status = document.createElement("span");
+    status.className = "stock-status";
+
+    if (product.stockQuantity === 0) {
+      status.classList.add("stock-status--out");
+      status.textContent = "Out of stock";
+    } else if (product.stockQuantity <= product.lowStockThreshold) {
+      status.classList.add("stock-status--low");
+      status.textContent = "Low stock";
+    } else {
+      status.classList.add("stock-status--in");
+      status.textContent = "In stock";
+    }
+
+    addCell(row, "Status", status);
+
+    const actionsCell = document.createElement("td");
+    actionsCell.dataset.label = "Actions";
+
+    const actions = document.createElement("div");
+    actions.className = "product-row-actions";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", () => {
+      editingId = product.id;
+      renderInventory();
+    });
+
+    const adjustForm = document.createElement("form");
+    adjustForm.className = "stock-adjustment-form";
+    adjustForm.setAttribute(
+      "aria-label",
+      `Adjust stock for ${product.name}`
+    );
+
+    const deltaInput = document.createElement("input");
+    deltaInput.type = "number";
+    deltaInput.step = "1";
+    deltaInput.required = true;
+    deltaInput.placeholder = "+5 or -2";
+    deltaInput.setAttribute("aria-label", "Stock change amount");
+
+    const reasonInput = document.createElement("input");
+    reasonInput.type = "text";
+    reasonInput.placeholder = "Reason (optional)";
+    reasonInput.setAttribute("aria-label", "Adjustment reason");
+
+    const adjustButton = document.createElement("button");
+    adjustButton.type = "submit";
+    adjustButton.textContent = "Adjust";
+
+    adjustForm.append(deltaInput, reasonInput, adjustButton);
+    adjustForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const delta = Number(deltaInput.value);
+      const updatedQuantity = product.stockQuantity + delta;
+
+      if (!Number.isInteger(delta) || delta === 0) {
+        notify("Enter a non-zero whole number, such as 5 or -2.");
+        return;
+      }
+
+      if (updatedQuantity < 0) {
+        notify("Stock cannot be adjusted below zero.");
+        return;
+      }
+
+      product.stockQuantity = updatedQuantity;
+      product.updatedAt = new Date().toISOString();
+
+      recordAdjustment(
+        product,
+        delta,
+        reasonInput.value.trim() || "Manual stock adjustment"
+      );
+
+      save();
+      renderInventory();
+      renderActivity();
+      notify(`Stock updated for ${product.name}.`);
+    });
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-product-button";
+    removeButton.textContent = "Remove";
+    removeButton.addEventListener("click", () => {
+      if (!window.confirm(`Remove "${product.name}" from active inventory?`)) {
+        return;
+      }
+
+      const now = new Date().toISOString();
+
+      recordAdjustment(
+        product,
+        -product.stockQuantity,
+        "Product removed from active inventory"
+      );
+
+      product.stockQuantity = 0;
+      product.archivedAt = now;
+      product.updatedAt = now;
+
+      if (editingId === product.id) editingId = null;
+
+      save();
+      renderInventory();
+      renderActivity();
+      notify(`${product.name} was removed from active inventory.`);
+    });
+
+    actions.append(editButton, adjustForm, removeButton);
+    actionsCell.appendChild(actions);
+    row.appendChild(actionsCell);
+    tbody.appendChild(row);
+  }
+
+  table.appendChild(tbody);
+  tableWrapper.appendChild(table);
+  inventoryContainer.appendChild(tableWrapper);
+
+  updateDashboard();
+}
