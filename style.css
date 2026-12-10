@@ -590,3 +590,31 @@ body {
   color: var(--text);
   font: inherit;
 }
+#low-stock-alert {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #ef4444;
+  border-radius: 0.65rem;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+#scanner-panel {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+#scanner-panel[hidden],
+#low-stock-alert[hidden] {
+  display: none;
+}
+
+#scanner-video {
+  width: min(100%, 32rem);
+  min-height: 12rem;
+  border-radius: 0.75rem;
+  background: #111827;
+  object-fit: cover;
+}
