@@ -6,7 +6,10 @@ const outOfStock = document.querySelector("#out-of-stock");
 const inventoryValue = document.querySelector("#inventory-value");
 const searchInput = document.querySelector("#inventory-search");
 const recentActivity = document.querySelector("#recent-activity");
-
+const lowStockAlert = document.querySelector("#low-stock-alert");
+const stockFilter = document.querySelector("#stock-filter");
+const productSort = document.querySelector("#product-sort");
+const appStatus = document.querySelector("#app-status");
 const STORAGE = {
   products: "inventory-products-v1",
   adjustments: "inventory-adjustments-v1",
