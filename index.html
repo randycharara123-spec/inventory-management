@@ -252,3 +252,19 @@
     <a href="#settings">Settings</a>
   </nav>
 </aside>
+<button id="scan-barcode" type="button">Open Scanner</button>
+
+<div id="scanner-panel" hidden>
+  <video id="scanner-video" autoplay muted playsinline></video>
+  <label for="scan-action">Stock action</label>
+  <select id="scan-action">
+    <option value="1">Add 1 to stock</option>
+    <option value="-1">Remove 1 from stock</option>
+  </select>
+  <p id="scanner-status" role="status" aria-live="polite">
+    Camera is not active.
+  </p>
+  <button id="close-scanner" type="button">Close scanner</button>
+</div>
+
+<p id="low-stock-alert" role="alert" aria-live="assertive" hidden></p>
