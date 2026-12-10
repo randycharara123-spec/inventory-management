@@ -21,7 +21,17 @@
         <a href="#inventory">Inventory</a>
         <a href="#reports">Reports</a>
         <a href="#settings">Settings</a>
+        <a href="#profile">Profile</a>
+        <a href="#transaction-history">History</a>
       </nav>
+      <div class="sidebar-follow" id="follow-us">
+        <p class="sidebar-note">Follow us</p>
+        <div class="social-links" aria-label="Follow Inventory on social media">
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </div>
       <p class="sidebar-note">Inventory Management</p>
     </aside>
 
@@ -41,6 +51,11 @@
               <p class="page-intro">Review stock levels, manage transactions, and track recent activity.</p>
             </div>
             <div class="topbar-actions">
+              <label class="header-language" for="language-select">Language
+                <select id="language-select" name="language" aria-label="Language preference">
+                  <option value="en" selected>English</option><option value="af">Afrikaans</option><option value="sq">Albanian</option><option value="am">Amharic</option><option value="ar">Arabic</option><option value="hy">Armenian</option><option value="az">Azerbaijani</option><option value="eu">Basque</option><option value="be">Belarusian</option><option value="bn">Bengali</option><option value="bs">Bosnian</option><option value="bg">Bulgarian</option><option value="my">Burmese</option><option value="ca">Catalan</option><option value="zh">Chinese</option><option value="hr">Croatian</option><option value="cs">Czech</option><option value="da">Danish</option><option value="nl">Dutch</option><option value="et">Estonian</option><option value="fi">Finnish</option><option value="fr">French</option><option value="gl">Galician</option><option value="ka">Georgian</option><option value="de">German</option><option value="el">Greek</option><option value="gu">Gujarati</option><option value="ha">Hausa</option><option value="he">Hebrew</option><option value="hi">Hindi</option><option value="hu">Hungarian</option><option value="is">Icelandic</option><option value="id">Indonesian</option><option value="ga">Irish</option><option value="it">Italian</option><option value="ja">Japanese</option><option value="jv">Javanese</option><option value="kn">Kannada</option><option value="kk">Kazakh</option><option value="km">Khmer</option><option value="ko">Korean</option><option value="lo">Lao</option><option value="lv">Latvian</option><option value="lt">Lithuanian</option><option value="mk">Macedonian</option><option value="ms">Malay</option><option value="ml">Malayalam</option><option value="mr">Marathi</option><option value="mn">Mongolian</option><option value="ne">Nepali</option><option value="no">Norwegian</option><option value="ps">Pashto</option><option value="fa">Persian</option><option value="pl">Polish</option><option value="pt">Portuguese</option><option value="pa">Punjabi</option><option value="ro">Romanian</option><option value="ru">Russian</option><option value="sr">Serbian</option><option value="si">Sinhala</option><option value="sk">Slovak</option><option value="sl">Slovenian</option><option value="so">Somali</option><option value="es">Spanish</option><option value="sw">Swahili</option><option value="sv">Swedish</option><option value="tl">Tagalog</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="th">Thai</option><option value="tr">Turkish</option><option value="uk">Ukrainian</option><option value="ur">Urdu</option><option value="uz">Uzbek</option><option value="vi">Vietnamese</option><option value="cy">Welsh</option><option value="yo">Yoruba</option><option value="zu">Zulu</option>
+                </select>
+              </label>
               <a href="#inventory">Go to inventory</a>
               <button id="scan-barcode" type="button">Open Scanner</button>
             </div>
@@ -63,111 +78,39 @@
           </div>
 
           <div class="dashboard-grid" id="reports">
-            <article class="dashboard-card chart-card" aria-labelledby="stock-overview-title">
-              <h2 id="stock-overview-title">Stock Overview</h2>
-              <div class="chart-container" id="stock-overview-chart" aria-label="Stock overview chart"><p>Stock overview chart</p></div>
-            </article>
-            <article class="dashboard-card activity-card" aria-labelledby="recent-activity-title">
-              <h2 id="recent-activity-title">Recent Activity</h2>
-              <div id="recent-activity" aria-live="polite"><p>Recent inventory activity will appear here.</p></div>
-            </article>
+            <article class="dashboard-card chart-card" aria-labelledby="stock-overview-title"><h2 id="stock-overview-title">Stock Overview</h2><div class="chart-container" id="stock-overview-chart" aria-label="Stock overview chart"><p>Stock overview chart</p></div></article>
+            <article class="dashboard-card activity-card" aria-labelledby="recent-activity-title"><h2 id="recent-activity-title">Recent Activity</h2><div id="recent-activity" aria-live="polite"><p>Recent inventory activity will appear here.</p></div></article>
           </div>
         </section>
 
         <section class="transaction-workspace" id="transaction-actions" aria-labelledby="transaction-workspace-title">
           <div class="transaction-toolbar">
-            <div>
-              <p class="eyebrow">Quick actions</p>
-              <h2 id="transaction-workspace-title">Transactions</h2>
-              <p class="section-description">Create a sale, process a return, or review transaction receipts.</p>
-            </div>
-            <div class="transaction-action-buttons" role="group" aria-label="Choose transaction action">
-              <button type="button" data-transaction-type="sale" aria-pressed="true">Sale</button>
-              <button type="button" data-transaction-type="return" aria-pressed="false">Return</button>
-              <button type="button" data-transaction-type="purchase" aria-pressed="false">Purchase</button>
-              <a class="button-link" href="#transaction-history">Receipts</a>
-            </div>
+            <div><p class="eyebrow">Quick actions</p><h2 id="transaction-workspace-title">Transactions</h2><p class="section-description">Create a sale, process a return, or review transaction receipts.</p></div>
+            <div class="transaction-action-buttons" role="group" aria-label="Choose transaction action"><button type="button" data-transaction-type="sale" aria-pressed="true">Sale</button><button type="button" data-transaction-type="return" aria-pressed="false">Return</button><button type="button" data-transaction-type="purchase" aria-pressed="false">Purchase</button><a class="button-link" href="#transaction-history">Receipts</a></div>
           </div>
-
           <section class="dashboard-card transaction-card" aria-label="Invoice and transaction form">
-            <div class="invoice-meta">
-              <div><span>Invoice number</span><strong id="invoice-number">—</strong></div>
-              <div><span>Date</span><strong id="invoice-date">—</strong></div>
-            </div>
+            <div class="invoice-meta"><div><span>Invoice number</span><strong id="invoice-number">—</strong></div><div><span>Date</span><strong id="invoice-date">—</strong></div></div>
             <form id="transaction-form">
               <input id="transaction-type" type="hidden" value="sale">
-              <fieldset class="contact-fields">
-                <legend id="transaction-contact-heading">Customer details</legend>
-                <label><span id="transaction-contact-label">Customer name</span><input name="contactName" required autocomplete="name"></label>
-                <label>Phone<input name="contactPhone" type="tel" autocomplete="tel"></label>
-                <label>Address<input name="contactAddress" autocomplete="street-address"></label>
-                <label>ID<input name="contactId" autocomplete="off"></label>
-              </fieldset>
-
-              <div class="transaction-lines-heading">
-                <div><h3>Line items</h3><p>Scan or type a product barcode to fill product details.</p></div>
-                <button id="add-transaction-line" type="button" class="secondary-button">Add line</button>
-              </div>
-              <div class="transaction-table-wrap">
-                <table class="transaction-lines-table">
-                  <thead><tr><th>Barcode</th><th>Description</th><th>Pack</th><th>Qty</th><th>Unit</th><th>Site / Warehouse</th><th>Unit price</th><th>Line discount</th><th>Line total</th><th>Action</th></tr></thead>
-                  <tbody id="transaction-lines"></tbody>
-                </table>
-              </div>
-
-              <div class="transaction-bottom">
-                <div class="payment-fields">
-                  <label>Payment type<select id="payment-type"><option value="cash">Cash</option><option value="credit">Credit</option></select></label>
-                  <label>Amount received<input id="amount-paid" type="number" min="0" step="0.01" value="0"></label>
-                  <label>Total discount<input id="transaction-discount" type="number" min="0" step="0.01" value="0"></label>
-                </div>
-                <dl class="transaction-totals">
-                  <div><dt>Subtotal</dt><dd id="transaction-subtotal">$0.00</dd></div>
-                  <div><dt>Total</dt><dd id="transaction-total">$0.00</dd></div>
-                  <div><dt>Balance due</dt><dd id="transaction-balance">$0.00</dd></div>
-                </dl>
-              </div>
-              <p id="transaction-status" role="status" aria-live="polite"></p>
-              <button id="transaction-submit" type="submit">Complete sale</button>
+              <fieldset class="contact-fields"><legend id="transaction-contact-heading">Customer details</legend><label><span id="transaction-contact-label">Customer name</span><input name="contactName" required autocomplete="name"></label><label>Phone<input name="contactPhone" type="tel" autocomplete="tel"></label><label>Address<input name="contactAddress" autocomplete="street-address"></label><label>ID<input name="contactId" autocomplete="off"></label></fieldset>
+              <div class="transaction-lines-heading"><div><h3>Line items</h3><p>Scan or type a product barcode to fill product details.</p></div><button id="add-transaction-line" type="button" class="secondary-button">Add line</button></div>
+              <div class="transaction-table-wrap"><table class="transaction-lines-table"><thead><tr><th>Barcode</th><th>Description</th><th>Pack</th><th>Qty</th><th>Unit</th><th>Site / Warehouse</th><th>Unit price</th><th>Line discount</th><th>Line total</th><th>Action</th></tr></thead><tbody id="transaction-lines"></tbody></table></div>
+              <div class="transaction-bottom"><div class="payment-fields"><label>Payment type<select id="payment-type"><option value="cash">Cash</option><option value="credit">Credit</option></select></label><label>Amount received<input id="amount-paid" type="number" min="0" step="0.01" value="0"></label><label>Total discount<input id="transaction-discount" type="number" min="0" step="0.01" value="0"></label></div><dl class="transaction-totals"><div><dt>Subtotal</dt><dd id="transaction-subtotal">$0.00</dd></div><div><dt>Total</dt><dd id="transaction-total">$0.00</dd></div><div><dt>Balance due</dt><dd id="transaction-balance">$0.00</dd></div></dl></div>
+              <p id="transaction-status" role="status" aria-live="polite"></p><button id="transaction-submit" type="submit">Complete sale</button>
             </form>
           </section>
-
-          <section class="dashboard-card transaction-history-card" id="transaction-history" aria-labelledby="transaction-history-title">
-            <h3 id="transaction-history-title">Recent receipts and transactions</h3>
-            <div id="transaction-history-list" aria-live="polite"></div>
-          </section>
+          <section class="dashboard-card transaction-history-card" id="transaction-history" aria-labelledby="transaction-history-title"><h3 id="transaction-history-title">Recent receipts and transactions</h3><div id="transaction-history-list" aria-live="polite"></div></section>
         </section>
 
         <section class="dashboard-card inventory-card" id="inventory" aria-labelledby="inventory-title">
-          <div class="section-heading">
-            <div><p class="eyebrow">Products</p><h2 id="inventory-title">Inventory</h2><p class="section-description">Search, filter, and update product stock.</p></div>
-            <label><span class="visually-hidden">Search inventory</span><input id="inventory-search" type="search" placeholder="Search products, barcode, or supplier" autocomplete="off"></label>
-          </div>
-          <div class="inventory-tools" aria-label="Inventory tools">
-            <label><span class="visually-hidden">Filter products by stock status</span><select id="stock-filter"><option value="all">All products</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></label>
-            <label><span class="visually-hidden">Sort products</span><select id="product-sort"><option value="name">Sort by name</option><option value="quantity">Sort by quantity</option><option value="price">Sort by price</option></select></label>
-            <button id="export-products" type="button">Export CSV</button>
-            <button id="export-backup" type="button">Download backup</button>
-            <label class="import-control">Import backup<input id="import-backup" type="file" accept="application/json,.json"></label>
-          </div>
-          <p id="app-status" role="status" aria-live="polite"></p>
-          <div id="inventory-list" aria-live="polite"></div>
+          <div class="section-heading"><div><p class="eyebrow">Products</p><h2 id="inventory-title">Inventory</h2><p class="section-description">Search, filter, and update product stock.</p></div><label><span class="visually-hidden">Search inventory</span><input id="inventory-search" type="search" placeholder="Search products, barcode, or supplier" autocomplete="off"></label></div>
+          <div class="inventory-tools" aria-label="Inventory tools"><label><span class="visually-hidden">Filter products by stock status</span><select id="stock-filter"><option value="all">All products</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></label><label><span class="visually-hidden">Sort products</span><select id="product-sort"><option value="name">Sort by name</option><option value="quantity">Sort by quantity</option><option value="price">Sort by price</option></select></label><button id="export-products" type="button">Export CSV</button><button id="export-backup" type="button">Download backup</button><label class="import-control">Import backup<input id="import-backup" type="file" accept="application/json,.json"></label></div>
+          <p id="app-status" role="status" aria-live="polite"></p><div id="inventory-list" aria-live="polite"></div>
         </section>
 
-        <section class="dashboard-card settings-card" id="settings" aria-labelledby="settings-title">
-          <p class="eyebrow">Preferences</p><h2 id="settings-title">Settings</h2>
-          <p class="section-description">Choose your preferred language for this browser.</p>
-          <div class="settings-grid">
-            <div class="setting-item">
-              <label for="language-select">Language preference</label>
-              <select id="language-select" name="language">
-                <option value="en" selected>English</option><option value="af">Afrikaans</option><option value="sq">Albanian</option><option value="am">Amharic</option><option value="ar">Arabic</option><option value="hy">Armenian</option><option value="az">Azerbaijani</option><option value="eu">Basque</option><option value="be">Belarusian</option><option value="bn">Bengali</option><option value="bs">Bosnian</option><option value="bg">Bulgarian</option><option value="my">Burmese</option><option value="ca">Catalan</option><option value="zh">Chinese</option><option value="hr">Croatian</option><option value="cs">Czech</option><option value="da">Danish</option><option value="nl">Dutch</option><option value="et">Estonian</option><option value="fi">Finnish</option><option value="fr">French</option><option value="gl">Galician</option><option value="ka">Georgian</option><option value="de">German</option><option value="el">Greek</option><option value="gu">Gujarati</option><option value="ha">Hausa</option><option value="he">Hebrew</option><option value="hi">Hindi</option><option value="hu">Hungarian</option><option value="is">Icelandic</option><option value="id">Indonesian</option><option value="ga">Irish</option><option value="it">Italian</option><option value="ja">Japanese</option><option value="jv">Javanese</option><option value="kn">Kannada</option><option value="kk">Kazakh</option><option value="km">Khmer</option><option value="ko">Korean</option><option value="lo">Lao</option><option value="lv">Latvian</option><option value="lt">Lithuanian</option><option value="mk">Macedonian</option><option value="ms">Malay</option><option value="ml">Malayalam</option><option value="mr">Marathi</option><option value="mn">Mongolian</option><option value="ne">Nepali</option><option value="no">Norwegian</option><option value="ps">Pashto</option><option value="fa">Persian</option><option value="pl">Polish</option><option value="pt">Portuguese</option><option value="pa">Punjabi</option><option value="ro">Romanian</option><option value="ru">Russian</option><option value="sr">Serbian</option><option value="si">Sinhala</option><option value="sk">Slovak</option><option value="sl">Slovenian</option><option value="so">Somali</option><option value="es">Spanish</option><option value="sw">Swahili</option><option value="sv">Swedish</option><option value="tl">Tagalog</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="th">Thai</option><option value="tr">Turkish</option><option value="uk">Ukrainian</option><option value="ur">Urdu</option><option value="uz">Uzbek</option><option value="vi">Vietnamese</option><option value="cy">Welsh</option><option value="yo">Yoruba</option><option value="zu">Zulu</option>
-              </select>
-              <small>Your selection is saved in this browser. The interface currently displays in English.</small>
-            </div>
-            <div class="setting-item"><h3>Inventory data</h3><p>Inventory is saved in this browser. Use the backup controls above to download or restore your data.</p><a href="#inventory">Go to inventory and backup tools</a></div>
-          </div>
-        </section>
+        <section class="dashboard-card settings-card" id="settings" aria-labelledby="settings-title"><p class="eyebrow">Preferences</p><h2 id="settings-title">Settings</h2><p class="section-description">Language is selected from the top header and saved in this browser.</p><div class="settings-grid"><div class="setting-item"><h3>Inventory data</h3><p>Inventory is saved in this browser. Use the backup controls above to download or restore your data.</p><a href="#inventory">Go to inventory and backup tools</a></div></div></section>
+
+        <section class="dashboard-card settings-card" id="profile" aria-labelledby="profile-title"><p class="eyebrow">Account</p><h2 id="profile-title">Profile</h2><p class="section-description">Profile details are not configured in this browser app.</p></section>
       </main>
     </div>
   </div>
