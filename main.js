@@ -128,8 +128,114 @@ function addField(form, labelText, name, options = {}) {
   form.appendChild(label);
   return input;
 }
+const translations = {
+  en: {
+    products: "Products",
+    addProduct: "Add a product",
+    editProduct: "Edit product",
+    barcode: "Barcode",
+    productName: "Product name",
+    description: "Description",
+    unitPrice: "Unit price",
+    stockQuantity: "Stock quantity",
+    lowStockThreshold: "Low-stock alert threshold",
+    addProductButton: "Add product",
+    saveChanges: "Save changes",
+    cancel: "Cancel",
+    edit: "Edit",
+    remove: "Remove",
+    adjustStock: "Adjust stock",
+    noProducts: "No products yet. Add one using the form above.",
+    noSearchResults: "No products match your search.",
+    scanPrompt: "Scan or enter a product barcode:",
+    barcodeNotFound: "Barcode not found. Add the product using the form.",
+    lowStockAlert: "Low stock alert: {products}",
+  },
+  es: {
+    products: "Productos",
+    addProduct: "Añadir un producto",
+    editProduct: "Editar producto",
+    barcode: "Código de barras",
+    productName: "Nombre del producto",
+    description: "Descripción",
+    unitPrice: "Precio unitario",
+    stockQuantity: "Cantidad en stock",
+    lowStockThreshold: "Umbral de alerta de pocas existencias",
+    addProductButton: "Añadir producto",
+    saveChanges: "Guardar cambios",
+    cancel: "Cancelar",
+    edit: "Editar",
+    remove: "Eliminar",
+    adjustStock: "Ajustar existencias",
+    noProducts: "Todavía no hay productos. Añade uno con el formulario.",
+    noSearchResults: "No hay productos que coincidan con la búsqueda.",
+    scanPrompt: "Escanea o introduce el código de barras:",
+    barcodeNotFound: "No se encontró el código. Añade el producto con el formulario.",
+    lowStockAlert: "Alerta de pocas existencias: {products}",
+  },
+  fr: {
+    products: "Produits",
+    addProduct: "Ajouter un produit",
+    editProduct: "Modifier le produit",
+    barcode: "Code-barres",
+    productName: "Nom du produit",
+    description: "Description",
+    unitPrice: "Prix unitaire",
+    stockQuantity: "Quantité en stock",
+    lowStockThreshold: "Seuil d’alerte de stock faible",
+    addProductButton: "Ajouter le produit",
+    saveChanges: "Enregistrer les modifications",
+    cancel: "Annuler",
+    edit: "Modifier",
+    remove: "Supprimer",
+    adjustStock: "Ajuster le stock",
+    noProducts: "Aucun produit. Ajoutez-en un avec le formulaire.",
+    noSearchResults: "Aucun produit ne correspond à votre recherche.",
+    scanPrompt: "Scannez ou saisissez un code-barres :",
+    barcodeNotFound: "Code-barres introuvable. Ajoutez le produit avec le formulaire.",
+    lowStockAlert: "Alerte de stock faible : {products}",
+  },
+};
 
-function renderInventory() {
+const languageSelect = document.querySelector("#language-select");
+let currentLanguage = localStorage.getItem("inventory-language") || "en";
+
+function t(key, values = {}) {
+  let text = translations[currentLanguage]?.[key] ?? translations.en[key] ?? key;
+
+  for (const [name, value] of Object.entries(values)) {
+    text = text.replaceAll(`{${name}}`, value);
+  }
+
+  return text;
+}
+
+function applyTranslations() {
+  // Translate static HTML elements marked with data-i18n.
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+
+  // Refresh generated inventory and activity text too.
+  renderInventory();
+  renderActivity();
+}
+
+if (languageSelect) {
+  languageSelect.value = currentLanguage;
+
+  languageSelect.addEventListener("change", () => {
+    currentLanguage = translations[languageSelect.value]
+      ? languageSelect.value
+      : "en";
+
+    localStorage.setItem("inventory-language", currentLanguage);
+    document.documentElement.lang = currentLanguage;
+    applyTranslations();
+  });
+}
+
+document.documentElement.lang = currentLanguage;function renderInventory() {
   if (!inventoryContainer) return;
 
   inventoryContainer.replaceChildren();
