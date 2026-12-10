@@ -508,3 +508,20 @@ themeToggle?.addEventListener("click", () => {
 
   setTheme(nextTheme);
 });
+if (lowStockAlert) {
+  const lowProducts = active.filter(
+    (product) => product.stockQuantity <= product.lowStockThreshold
+  );
+
+  if (lowProducts.length > 0) {
+    lowStockAlert.hidden = false;
+    lowStockAlert.textContent =
+      "Low stock alert: " +
+      lowProducts
+        .map((product) => `${product.name} (${product.stockQuantity} left)`)
+        .join(", ");
+  } else {
+    lowStockAlert.hidden = true;
+    lowStockAlert.textContent = "";
+  }
+}
