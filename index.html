@@ -252,3 +252,32 @@
   </div>
 </body>
 </html>
+<div class="inventory-tools">
+  <label>
+    <span class="visually-hidden">Filter products</span>
+    <select id="stock-filter">
+      <option value="all">All products</option>
+      <option value="low">Low stock</option>
+      <option value="out">Out of stock</option>
+    </select>
+  </label>
+
+  <label>
+    <span class="visually-hidden">Sort products</span>
+    <select id="product-sort">
+      <option value="name">Sort by name</option>
+      <option value="quantity">Sort by quantity</option>
+      <option value="price">Sort by price</option>
+    </select>
+  </label>
+
+  <button id="export-products" type="button">Export CSV</button>
+  <button id="export-backup" type="button">Download backup</button>
+
+  <label class="import-control">
+    Import backup
+    <input id="import-backup" type="file" accept="application/json">
+  </label>
+</div>
+
+<p id="app-status" role="status" aria-live="polite"></p>
