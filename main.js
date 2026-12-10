@@ -1,4 +1,10 @@
 const scanBtn = document.querySelector("#scan-barcode");
+const closeScannerBtn = document.querySelector("#close-scanner");
+const scannerPanel = document.querySelector("#scanner-panel");
+const scannerVideo = document.querySelector("#scanner-video");
+const scannerStatus = document.querySelector("#scanner-status");
+const scanAction = document.querySelector("#scan-action");
+
 const inventoryContainer = document.querySelector("#inventory-list");
 const totalProducts = document.querySelector("#total-products");
 const lowStock = document.querySelector("#low-stock");
@@ -10,13 +16,24 @@ const lowStockAlert = document.querySelector("#low-stock-alert");
 const stockFilter = document.querySelector("#stock-filter");
 const productSort = document.querySelector("#product-sort");
 const appStatus = document.querySelector("#app-status");
+
+const themeToggle = document.querySelector("#theme-toggle");
+const moonIcon = themeToggle?.querySelector(".theme-icon-moon");
+const sunIcon = themeToggle?.querySelector(".theme-icon-sun");
+
+const exportCsvButton = document.querySelector("#export-products");
+const exportBackupButton = document.querySelector("#export-backup");
+const importBackupInput = document.querySelector("#import-backup");
+
 const STORAGE = {
   products: "inventory-products-v1",
   adjustments: "inventory-adjustments-v1",
   scans: "inventory-scans-v1",
+  theme: "inventory-theme-v1",
+  language: "inventory-language-v1",
 };
 
-function load(key) {
+function loadArray(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key) || "[]");
     return Array.isArray(value) ? value : [];
@@ -25,23 +42,63 @@ function load(key) {
   }
 }
 
+function loadSetting(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function saveSetting(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The app can still be used if browser storage is unavailable.
+  }
+}
+
 function makeId() {
   return globalThis.crypto?.randomUUID?.() ??
     `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-// Migrate products created by the earlier version by adding a default threshold.
-let products = load(STORAGE.products).map((product) => ({
-  ...product,
-  lowStockThreshold: Number.isInteger(product.lowStockThreshold)
-    ? Math.max(0, product.lowStockThreshold)
-    : 5,
-  archivedAt: product.archivedAt || null,
-}));
+function normalizeProduct(product) {
+  const priceCents = Number.isInteger(product.priceCents)
+    ? Math.max(0, product.priceCents)
+    : Math.max(0, Math.round(Number(product.price || 0) * 100));
 
-let adjustments = load(STORAGE.adjustments);
-let scans = load(STORAGE.scans);
+  return {
+    id: String(product.id || makeId()),
+    name: String(product.name || ""),
+    barcode: String(product.barcode || ""),
+    description: String(product.description || ""),
+    supplierName: String(product.supplierName || ""),
+    priceCents,
+    stockQuantity: Number.isInteger(product.stockQuantity)
+      ? Math.max(0, product.stockQuantity)
+      : Math.max(0, Math.floor(Number(product.stockQuantity) || 0)),
+    lowStockThreshold: Number.isInteger(product.lowStockThreshold)
+      ? Math.max(0, product.lowStockThreshold)
+      : 5,
+    createdAt: product.createdAt || new Date().toISOString(),
+    updatedAt: product.updatedAt || new Date().toISOString(),
+    archivedAt: product.archivedAt || null,
+  };
+}
+
+let products = loadArray(STORAGE.products).map(normalizeProduct);
+let adjustments = loadArray(STORAGE.adjustments);
+let scans = loadArray(STORAGE.scans);
 let editingId = null;
+
+function notify(message) {
+  if (appStatus) {
+    appStatus.textContent = message;
+  } else {
+    console.info(message);
+  }
+}
 
 function save() {
   try {
@@ -50,7 +107,7 @@ function save() {
     localStorage.setItem(STORAGE.scans, JSON.stringify(scans));
     return true;
   } catch {
-    window.alert("Could not save inventory data in this browser.");
+    notify("Could not save inventory data in this browser.");
     return false;
   }
 }
@@ -82,18 +139,7 @@ function recordAdjustment(product, quantityDelta, reason) {
 
 function updateDashboard() {
   const active = activeProducts();
-  if (lowStockAlert) {
-  const lowProducts = active.filter(
-    (product) => product.stockQuantity <= product.lowStockThreshold
-  );
 
-  lowStockAlert.hidden = lowProducts.length === 0;
-  lowStockAlert.textContent = lowProducts.length
-    ? `Low stock alert: ${lowProducts
-        .map((product) => `${product.name} (${product.stockQuantity} left)`)
-        .join(", ")}`
-    : "";
-}
   if (totalProducts) {
     totalProducts.textContent = String(active.length);
   }
@@ -121,23 +167,88 @@ function updateDashboard() {
     );
     inventoryValue.textContent = formatPrice(cents);
   }
+
+  if (lowStockAlert) {
+    const alertProducts = active.filter(
+      (product) => product.stockQuantity <= product.lowStockThreshold
+    );
+
+    lowStockAlert.hidden = alertProducts.length === 0;
+    lowStockAlert.textContent = alertProducts.length
+      ? `Low stock alert: ${alertProducts
+          .map(
+            (product) =>
+              `${product.name} (${product.stockQuantity} left)`
+          )
+          .join(", ")}`
+      : "";
+  }
 }
 
 function addField(form, labelText, name, options = {}) {
   const label = document.createElement("label");
   label.textContent = labelText;
 
-  const input = document.createElement("input");
-  input.name = name;
-  input.type = options.type || "text";
-  input.required = options.required !== false;
+  const field = options.multiline
+    ? document.createElement("textarea")
+    : document.createElement("input");
 
-  if (options.min !== undefined) input.min = String(options.min);
-  if (options.step !== undefined) input.step = String(options.step);
+  field.name = name;
+  field.required = options.required !== false;
 
-  label.appendChild(input);
+  if (options.multiline) {
+    field.rows = options.rows || 3;
+  } else {
+    field.type = options.type || "text";
+  }
+
+  if (options.min !== undefined) field.min = String(options.min);
+  if (options.step !== undefined) field.step = String(options.step);
+
+  label.appendChild(field);
   form.appendChild(label);
-  return input;
+  return field;
+}
+
+function getVisibleProducts() {
+  const query = searchInput?.value.trim().toLowerCase() || "";
+  const filter = stockFilter?.value || "all";
+  const sort = productSort?.value || "name";
+
+  return activeProducts()
+    .filter((product) => {
+      const searchableText = [
+        product.name,
+        product.barcode,
+        product.description,
+        product.supplierName,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      const matchesSearch = searchableText.includes(query);
+
+      const matchesFilter =
+        filter === "low"
+          ? product.stockQuantity > 0 &&
+            product.stockQuantity <= product.lowStockThreshold
+          : filter === "out"
+            ? product.stockQuantity === 0
+            : true;
+
+      return matchesSearch && matchesFilter;
+    })
+    .sort((a, b) => {
+      if (sort === "quantity") {
+        return a.stockQuantity - b.stockQuantity;
+      }
+
+      if (sort === "price") {
+        return a.priceCents - b.priceCents;
+      }
+
+      return a.name.localeCompare(b.name);
+    });
 }
 
 function renderInventory() {
@@ -153,14 +264,10 @@ function renderInventory() {
   formHeading.textContent = editingId ? "Edit product" : "Add a product";
   form.appendChild(formHeading);
 
-  const barcodeField = addField(form, "Barcode", "barcode");
+  // Field order: name, barcode, price, quantity, description, supplier, threshold.
   const nameField = addField(form, "Product name", "name");
-  const descriptionField = addField(form, "Description", "description", {
-    required: false,
-  });
-  const supplierField = addField(form, "Supplier name", "supplierName", {
-  required: false,
-});  const priceField = addField(form, "Unit price", "price", {
+  const barcodeField = addField(form, "Barcode", "barcode");
+  const priceField = addField(form, "Unit price", "price", {
     type: "number",
     min: 0,
     step: "0.01",
@@ -169,6 +276,13 @@ function renderInventory() {
     type: "number",
     min: 0,
     step: 1,
+  });
+  const descriptionField = addField(form, "Description", "description", {
+    required: false,
+    multiline: true,
+  });
+  const supplierField = addField(form, "Supplier name", "supplierName", {
+    required: false,
   });
   const thresholdField = addField(
     form,
@@ -183,47 +297,50 @@ function renderInventory() {
 
   if (editingId) {
     const product = products.find((item) => item.id === editingId);
-    
-    if (product) {supplierField.value = product.supplierName || "";      barcodeField.value = product.barcode;
+
+    if (product) {
       nameField.value = product.name;
-      descriptionField.value = product.description || "";
+      barcodeField.value = product.barcode;
       priceField.value = (product.priceCents / 100).toFixed(2);
       quantityField.value = String(product.stockQuantity);
+      descriptionField.value = product.description;
+      supplierField.value = product.supplierName;
       thresholdField.value = String(product.lowStockThreshold);
     }
   } else {
     thresholdField.value = "5";
   }
 
-  const submitBtn = document.createElement("button");
-  submitBtn.type = "submit";
-  submitBtn.textContent = editingId ? "Save changes" : "Add product";
-  form.appendChild(submitBtn);
+  const submitButton = document.createElement("button");
+  submitButton.type = "submit";
+  submitButton.textContent = editingId ? "Save changes" : "Add product";
+  form.appendChild(submitButton);
 
   if (editingId) {
-    const cancelBtn = document.createElement("button");
-    cancelBtn.type = "button";
-    cancelBtn.textContent = "Cancel";
-    cancelBtn.addEventListener("click", () => {
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.textContent = "Cancel";
+    cancelButton.addEventListener("click", () => {
       editingId = null;
       renderInventory();
     });
-    form.appendChild(cancelBtn);
+    form.appendChild(cancelButton);
   }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const barcode = barcodeField.value.trim();
     const name = nameField.value.trim();
+    const barcode = barcodeField.value.trim();
     const description = descriptionField.value.trim();
+    const supplierName = supplierField.value.trim();
     const price = Number(priceField.value);
     const quantity = Number(quantityField.value);
     const threshold = Number(thresholdField.value);
 
     if (
-      !barcode ||
       !name ||
+      !barcode ||
       !Number.isFinite(price) ||
       price < 0 ||
       !Number.isInteger(quantity) ||
@@ -231,8 +348,8 @@ function renderInventory() {
       !Number.isInteger(threshold) ||
       threshold < 0
     ) {
-      window.alert(
-        "Enter a barcode, product name, valid price, and whole-number quantities."
+      notify(
+        "Enter a product name, barcode, valid price, and whole-number quantities."
       );
       return;
     }
@@ -243,7 +360,7 @@ function renderInventory() {
     );
 
     if (duplicateBarcode) {
-      window.alert("That barcode is already assigned to a product.");
+      notify("That barcode is already assigned to a product.");
       return;
     }
 
@@ -257,9 +374,10 @@ function renderInventory() {
       const quantityDelta = quantity - product.stockQuantity;
 
       Object.assign(product, {
-        barcode,
         name,
+        barcode,
         description,
+        supplierName,
         priceCents,
         stockQuantity: quantity,
         lowStockThreshold: threshold,
@@ -270,9 +388,10 @@ function renderInventory() {
     } else {
       const product = {
         id: makeId(),
-        barcode,
         name,
+        barcode,
         description,
+        supplierName,
         priceCents,
         stockQuantity: quantity,
         lowStockThreshold: threshold,
@@ -289,6 +408,7 @@ function renderInventory() {
     save();
     renderInventory();
     renderActivity();
+    notify("Product saved.");
   });
 
   inventoryContainer.appendChild(form);
@@ -297,16 +417,18 @@ function renderInventory() {
   listHeading.textContent = "Products";
   inventoryContainer.appendChild(listHeading);
 
-  const query = searchInput?.value.trim().toLowerCase() || "";
-  const visibleProducts = activeProducts().filter((product) =>
-    `${product.name} ${product.barcode}`.toLowerCase().includes(query)
-  );
+  const visibleProducts = getVisibleProducts();
 
   if (visibleProducts.length === 0) {
     const message = document.createElement("p");
-    message.textContent = query
-      ? "No products match your search."
+    const hasFilters =
+      Boolean(searchInput?.value.trim()) ||
+      (stockFilter && stockFilter.value !== "all");
+
+    message.textContent = hasFilters
+      ? "No products match your search or filters."
       : "No products yet. Add one using the form above.";
+
     inventoryContainer.appendChild(message);
   }
 
@@ -319,7 +441,9 @@ function renderInventory() {
     details.textContent =
       `${product.name} · Barcode: ${product.barcode} · ` +
       `${product.stockQuantity} in stock · ${formatPrice(product.priceCents)} · ` +
-      `Low-stock alert at ${product.lowStockThreshold}`;
+      `Supplier: ${product.supplierName || "Not specified"} · ` +
+      `Low-stock alert at ${product.lowStockThreshold}` +
+      (product.description ? ` · ${product.description}` : "");
 
     if (product.stockQuantity === 0) {
       details.append(" · OUT OF STOCK");
@@ -327,17 +451,20 @@ function renderInventory() {
       details.append(" · LOW STOCK");
     }
 
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", () => {
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.addEventListener("click", () => {
       editingId = product.id;
       renderInventory();
     });
 
     const adjustForm = document.createElement("form");
     adjustForm.className = "stock-adjustment-form";
-    adjustForm.setAttribute("aria-label", `Adjust stock for ${product.name}`);
+    adjustForm.setAttribute(
+      "aria-label",
+      `Adjust stock for ${product.name}`
+    );
 
     const deltaInput = document.createElement("input");
     deltaInput.type = "number";
@@ -351,11 +478,11 @@ function renderInventory() {
     reasonInput.placeholder = "Reason (optional)";
     reasonInput.setAttribute("aria-label", "Adjustment reason");
 
-    const adjustBtn = document.createElement("button");
-    adjustBtn.type = "submit";
-    adjustBtn.textContent = "Adjust stock";
+    const adjustButton = document.createElement("button");
+    adjustButton.type = "submit";
+    adjustButton.textContent = "Adjust stock";
 
-    adjustForm.append(deltaInput, reasonInput, adjustBtn);
+    adjustForm.append(deltaInput, reasonInput, adjustButton);
     adjustForm.addEventListener("submit", (event) => {
       event.preventDefault();
 
@@ -363,12 +490,12 @@ function renderInventory() {
       const updatedQuantity = product.stockQuantity + delta;
 
       if (!Number.isInteger(delta) || delta === 0) {
-        window.alert("Enter a non-zero whole number, such as 5 or -2.");
+        notify("Enter a non-zero whole number, such as 5 or -2.");
         return;
       }
 
       if (updatedQuantity < 0) {
-        window.alert("Stock cannot be adjusted below zero.");
+        notify("Stock cannot be adjusted below zero.");
         return;
       }
 
@@ -384,24 +511,25 @@ function renderInventory() {
       save();
       renderInventory();
       renderActivity();
+      notify(`Stock updated for ${product.name}.`);
     });
 
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.textContent = "Remove";
-    removeBtn.addEventListener("click", () => {
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "Remove";
+    removeButton.addEventListener("click", () => {
       if (!window.confirm(`Remove "${product.name}" from active inventory?`)) {
         return;
       }
 
       const now = new Date().toISOString();
 
-      // Archive the product so its adjustment history remains available.
       recordAdjustment(
         product,
         -product.stockQuantity,
         "Product removed from active inventory"
       );
+
       product.stockQuantity = 0;
       product.archivedAt = now;
       product.updatedAt = now;
@@ -411,9 +539,10 @@ function renderInventory() {
       save();
       renderInventory();
       renderActivity();
+      notify(`${product.name} was removed from active inventory.`);
     });
 
-    item.append(details, editBtn, adjustForm, removeBtn);
+    item.append(details, editButton, adjustForm, removeButton);
     list.appendChild(item);
   }
 
@@ -438,7 +567,7 @@ function renderActivity() {
       date: entry.scannedAt,
       text:
         `Scanned ${entry.productName} · ` +
-        `${new Date(entry.scannedAt).toLocaleString()}`,
+        new Date(entry.scannedAt).toLocaleString(),
     })),
   ]
     .sort((a, b) => new Date(b.date) - new Date(a.date))
@@ -458,55 +587,182 @@ function renderActivity() {
   }
 }
 
-if (scanBtn) {
-  scanBtn.addEventListener("click", () => {
-    const barcode = window.prompt("Scan or enter a product barcode:");
-    if (!barcode?.trim()) return;
+function stopBarcodeScanner() {
+  if (scanFrameId !== null) {
+    cancelAnimationFrame(scanFrameId);
+    scanFrameId = null;
+  }
 
-    const product = activeProducts().find(
-      (item) => item.barcode === barcode.trim()
-    );
+  cameraStream?.getTracks().forEach((track) => track.stop());
+  cameraStream = null;
+  barcodeDetector = null;
+  detectionInProgress = false;
 
-    if (!product) {
-      window.alert("Barcode not found. Add the product using the form.");
-      return;
-    }
-
-    scans.unshift({
-      id: makeId(),
-      productId: product.id,
-      productName: product.name,
-      scannedAt: new Date().toISOString(),
-    });
-
-    save();
-    renderActivity();
-  });
+  if (scannerVideo) {
+    scannerVideo.srcObject = null;
+  }
 }
 
-searchInput?.addEventListener("input", renderInventory);
+let cameraStream = null;
+let barcodeDetector = null;
+let scanFrameId = null;
+let detectionInProgress = false;
 
-renderInventory();
-renderActivity();
-const root = document.documentElement;
-const themeToggle = document.querySelector("#theme-toggle");
-const moonIcon = themeToggle?.querySelector(".theme-icon-moon");
-const sunIcon = themeToggle?.querySelector(".theme-icon-sun");
+async function startBarcodeScanner() {
+  if (!scannerPanel || !scannerVideo || !scannerStatus) return;
 
-const savedTheme = localStorage.getItem("theme");
-const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-const initialTheme = savedTheme || (prefersDark ? "dark" : "light");
+  scannerPanel.hidden = false;
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    scannerStatus.textContent =
+      "Camera access is unavailable. Use HTTPS or localhost and a supported browser.";
+    return;
+  }
+
+  if (!("BarcodeDetector" in window)) {
+    scannerStatus.textContent =
+      "Barcode scanning is not supported in this browser.";
+    return;
+  }
+
+  try {
+    barcodeDetector = new BarcodeDetector({
+      formats: [
+        "ean_13",
+        "ean_8",
+        "upc_a",
+        "upc_e",
+        "code_128",
+        "code_39",
+        "qr_code",
+      ],
+    });
+
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false,
+    });
+
+    scannerVideo.srcObject = cameraStream;
+    await scannerVideo.play();
+
+    scannerStatus.textContent = "Camera is active. Point it at a barcode.";
+    scanFrameId = requestAnimationFrame(scanFrame);
+  } catch (error) {
+    stopBarcodeScanner();
+
+    scannerStatus.textContent =
+      error?.name === "NotAllowedError"
+        ? "Camera permission was denied. Allow camera access and try again."
+        : "Could not start the camera. Check camera access and try again.";
+  }
+}
+
+async function scanFrame() {
+  if (!barcodeDetector || !scannerVideo) return;
+
+  if (
+    scannerVideo.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+    detectionInProgress
+  ) {
+    scanFrameId = requestAnimationFrame(scanFrame);
+    return;
+  }
+
+  detectionInProgress = true;
+
+  try {
+    const results = await barcodeDetector.detect(scannerVideo);
+
+    if (results.length > 0) {
+      handleScannedBarcode(results[0].rawValue);
+      return;
+    }
+  } catch {
+    scannerStatus.textContent =
+      "Could not read the barcode. Try repositioning it.";
+  } finally {
+    detectionInProgress = false;
+  }
+
+  scanFrameId = requestAnimationFrame(scanFrame);
+}
+
+function handleScannedBarcode(rawValue) {
+  const barcode = String(rawValue || "").trim();
+  if (!barcode) return;
+
+  const product = activeProducts().find(
+    (item) => item.barcode === barcode
+  );
+
+  if (!product) {
+    scannerStatus.textContent =
+      `Barcode ${barcode} was not found. Add the product before scanning it.`;
+    stopBarcodeScanner();
+    return;
+  }
+
+  const delta = Number(scanAction?.value || 1);
+  const updatedQuantity = product.stockQuantity + delta;
+
+  if (updatedQuantity < 0) {
+    scannerStatus.textContent =
+      `${product.name} has no stock to remove.`;
+    stopBarcodeScanner();
+    return;
+  }
+
+  product.stockQuantity = updatedQuantity;
+  product.updatedAt = new Date().toISOString();
+
+  recordAdjustment(
+    product,
+    delta,
+    delta > 0 ? "Barcode scan: stock added" : "Barcode scan: stock removed"
+  );
+
+  scans.unshift({
+    id: makeId(),
+    productId: product.id,
+    productName: product.name,
+    scannedAt: new Date().toISOString(),
+  });
+
+  save();
+  renderInventory();
+  renderActivity();
+
+  if (scannerStatus) {
+    scannerStatus.textContent =
+      `${product.name} updated. Stock quantity: ${product.stockQuantity}.`;
+  }
+
+  // Stop after a scan to avoid repeatedly changing stock while the barcode
+  // remains in the camera view. Reopen the scanner for the next scan.
+  stopBarcodeScanner();
+}
+
+scanBtn?.addEventListener("click", startBarcodeScanner);
+
+closeScannerBtn?.addEventListener("click", () => {
+  stopBarcodeScanner();
+
+  if (scannerPanel) scannerPanel.hidden = true;
+  if (scannerStatus) scannerStatus.textContent = "Camera is not active.";
+});
+
+window.addEventListener("pagehide", stopBarcodeScanner);
 
 function setTheme(theme) {
   const isDark = theme === "dark";
+  const selectedTheme = isDark ? "dark" : "light";
 
-  root.dataset.theme = theme;
-  localStorage.setItem("theme", theme);
+  document.documentElement.dataset.theme = selectedTheme;
+  saveSetting(STORAGE.theme, selectedTheme);
 
-  if (moonIcon && sunIcon) {
-    moonIcon.hidden = isDark;
-    sunIcon.hidden = !isDark;
-  }
+  if (moonIcon) moonIcon.hidden = isDark;
+  if (sunIcon) sunIcon.hidden = !isDark;
 
   if (themeToggle) {
     const nextTheme = isDark ? "light" : "dark";
@@ -515,13 +771,143 @@ function setTheme(theme) {
   }
 }
 
-setTheme(initialTheme);
+const savedTheme = loadSetting(STORAGE.theme);
+const systemPrefersDark =
+  window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+
+setTheme(savedTheme || (systemPrefersDark ? "dark" : "light"));
 
 themeToggle?.addEventListener("click", () => {
   const nextTheme =
-    root.dataset.theme === "dark" ? "light" : "dark";
-
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   setTheme(nextTheme);
 });
+
+const languageSelect = document.querySelector("#language-select");
+
+if (languageSelect) {
+  const savedLanguage = loadSetting(STORAGE.language);
+
+  if (
+    savedLanguage &&
+    [...languageSelect.options].some((option) => option.value === savedLanguage)
+  ) {
+    languageSelect.value = savedLanguage;
   }
+
+  languageSelect.addEventListener("change", () => {
+    saveSetting(STORAGE.language, languageSelect.value);
+  });
 }
+
+function downloadFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+}
+
+function escapeCsv(value) {
+  const text = String(value ?? "");
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
+exportCsvButton?.addEventListener("click", () => {
+  const headers = [
+    "Product name",
+    "Barcode",
+    "Description",
+    "Supplier name",
+    "Unit price",
+    "Stock quantity",
+    "Low-stock alert threshold",
+  ];
+
+  const rows = activeProducts().map((product) => [
+    product.name,
+    product.barcode,
+    product.description,
+    product.supplierName,
+    (product.priceCents / 100).toFixed(2),
+    product.stockQuantity,
+    product.lowStockThreshold,
+  ]);
+
+  const csv = [headers, ...rows]
+    .map((row) => row.map(escapeCsv).join(","))
+    .join("\r\n");
+
+  downloadFile("inventory-products.csv", csv, "text/csv;charset=utf-8");
+  notify("CSV export downloaded.");
+});
+
+exportBackupButton?.addEventListener("click", () => {
+  const backup = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    products,
+    adjustments,
+    scans,
+  };
+
+  downloadFile(
+    "inventory-backup.json",
+    JSON.stringify(backup, null, 2),
+    "application/json"
+  );
+
+  notify("Inventory backup downloaded.");
+});
+
+importBackupInput?.addEventListener("change", async () => {
+  const file = importBackupInput.files?.[0];
+  if (!file) return;
+
+  try {
+    const backup = JSON.parse(await file.text());
+
+    if (!backup || !Array.isArray(backup.products)) {
+      throw new Error("This file is not a valid inventory backup.");
+    }
+
+    if (
+      !window.confirm(
+        "Importing a backup will replace the inventory currently saved in this browser. Continue?"
+      )
+    ) {
+      importBackupInput.value = "";
+      return;
+    }
+
+    products = backup.products.map(normalizeProduct);
+    adjustments = Array.isArray(backup.adjustments)
+      ? backup.adjustments
+      : [];
+    scans = Array.isArray(backup.scans) ? backup.scans : [];
+    editingId = null;
+
+    if (save()) {
+      renderInventory();
+      renderActivity();
+      notify("Inventory backup imported.");
+    }
+  } catch (error) {
+    notify(error.message || "Could not import that backup file.");
+  } finally {
+    importBackupInput.value = "";
+  }
+});
+
+searchInput?.addEventListener("input", renderInventory);
+stockFilter?.addEventListener("change", renderInventory);
+productSort?.addEventListener("change", renderInventory);
+
+renderInventory();
+renderActivity();
