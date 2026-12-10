@@ -82,7 +82,18 @@ function recordAdjustment(product, quantityDelta, reason) {
 
 function updateDashboard() {
   const active = activeProducts();
+  if (lowStockAlert) {
+  const lowProducts = active.filter(
+    (product) => product.stockQuantity <= product.lowStockThreshold
+  );
 
+  lowStockAlert.hidden = lowProducts.length === 0;
+  lowStockAlert.textContent = lowProducts.length
+    ? `Low stock alert: ${lowProducts
+        .map((product) => `${product.name} (${product.stockQuantity} left)`)
+        .join(", ")}`
+    : "";
+}
   if (totalProducts) {
     totalProducts.textContent = String(active.length);
   }
