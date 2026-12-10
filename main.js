@@ -158,7 +158,9 @@ function renderInventory() {
   const descriptionField = addField(form, "Description", "description", {
     required: false,
   });
-  const priceField = addField(form, "Unit price", "price", {
+  const supplierField = addField(form, "Supplier name", "supplierName", {
+  required: false,
+});  const priceField = addField(form, "Unit price", "price", {
     type: "number",
     min: 0,
     step: "0.01",
