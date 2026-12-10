@@ -183,9 +183,8 @@ function renderInventory() {
 
   if (editingId) {
     const product = products.find((item) => item.id === editingId);
-
-    if (product) {
-      barcodeField.value = product.barcode;
+    
+    if (product) {supplierField.value = product.supplierName || "";      barcodeField.value = product.barcode;
       nameField.value = product.name;
       descriptionField.value = product.description || "";
       priceField.value = (product.priceCents / 100).toFixed(2);
